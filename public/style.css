@@ -57,14 +57,56 @@ a:hover {
 }
 
 /* ============================================================
+   MASTER-DETAIL LAYOUT
+   ============================================================ */
+.master-detail {
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.master-panel {
+  width: 40%;
+  min-width: 380px;
+  max-width: 560px;
+  height: 100vh;
+  overflow-y: auto;
+  border-right: 1px solid var(--bdr);
+  background: var(--bg);
+  flex-shrink: 0;
+}
+
+.detail-panel {
+  flex: 1;
+  height: 100vh;
+  overflow-y: auto;
+  background: #fff;
+}
+
+.detail-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--text3);
+  font-size: 14px;
+}
+
+/* Active chapter row highlight */
+.chapter-row.active {
+  background: #e8ecf4;
+  font-weight: 600;
+}
+
+/* ============================================================
    DASHBOARD
    ============================================================ */
 .dashboard {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  max-width: 1280px;
-  margin: 0 auto;
+  max-width: none;
+  margin: 0;
   padding: 0 12px;
 }
 
@@ -247,9 +289,9 @@ a:hover {
    DETAIL VIEW
    ============================================================ */
 .detail {
-  max-width: 960px;
-  margin: 0 auto;
-  padding: 16px 20px 60px;
+  max-width: none;
+  margin: 0;
+  padding: 16px 24px 60px;
 }
 
 .back-link {

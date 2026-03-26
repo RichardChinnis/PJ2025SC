@@ -1,6 +1,6 @@
 {% extends "layout.njk" %}
 
-{#- ── Score-to-color macro (interpolates between anchor points) ── -#}
+{#- ── Score-to-color macro ── -#}
 {% macro scoreColor(score) -%}
 {%- if score is not number -%}
 #e0e0e0
@@ -58,10 +58,14 @@ rgb({{ (107 + t * (30 - 107)) | round }},{{ (174 + t * (95 - 174)) | round }},{{
 
 {% block title %}Chapter {{ chapter.number }}{{ chapter.sub_id or '' }}: {{ chapter.title }} — Project 2025 Scorecard{% endblock %}
 
-{% block content %}
-<div class="detail">
-  <a href="/" class="back-link">&larr; Back to Dashboard</a>
+{% block master %}
+<div class="detail-placeholder">
+  <p><a href="/">&larr; Back to Dashboard</a></p>
+</div>
+{% endblock %}
 
+{% block detail %}
+<div class="detail">
   <div class="detail-header">
     <h2>CHAPTER {{ chapter.number }}{{ chapter.sub_id or '' }}: {{ chapter.title | upper }}</h2>
     <div class="author-info">
@@ -78,7 +82,6 @@ rgb({{ (107 + t * (30 - 107)) | round }},{{ (174 + t * (95 - 174)) | round }},{{
 
   <div class="author-analysis"><p>{{ chapter.selection_analysis }}</p></div>
 
-  {#- ── Distribution bar ── -#}
   {% set dist = chapter.scores.distribution %}
   {% set total = chapter.scores.total %}
   {% if total > 0 %}
@@ -106,7 +109,6 @@ rgb({{ (107 + t * (30 - 107)) | round }},{{ (174 + t * (95 - 174)) | round }},{{
   </div>
   {% endif %}
 
-  {#- ── Proposal table ── -#}
   <table class="proposal-table">
     <thead>
       <tr>
@@ -115,7 +117,6 @@ rgb({{ (107 + t * (30 - 107)) | round }},{{ (174 + t * (95 - 174)) | round }},{{
     </thead>
     <tbody>
       {% for p in chapter.proposals %}
-      {% set sc = p.score if p.score is number else None %}
       {% set disp = formatScoreInt(p.score) %}
       {% set col = scoreColor(p.score) %}
       {% set num = p.id.split('-') | last %}

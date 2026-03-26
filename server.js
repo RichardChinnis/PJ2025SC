@@ -73,10 +73,14 @@ app.get('/', async (req, res) => {
 app.get('/chapter/:key', async (req, res) => {
   try {
     const key = req.params.key;
-    const html = await getCachedPage(`chapter:${key}`, async () => {
+    const fragment = req.query.fragment === '1';
+    const cacheKey = fragment ? `fragment:${key}` : `chapter:${key}`;
+    const template = fragment ? 'chapter-fragment.njk' : 'chapter.njk';
+
+    const html = await getCachedPage(cacheKey, async () => {
       const chapter = await queries.getChapter(key);
       if (!chapter) return null;
-      return render('chapter.njk', { chapter });
+      return render(template, { chapter });
     });
     if (html === null) {
       return res.status(404).send('Chapter not found');

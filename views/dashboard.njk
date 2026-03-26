@@ -35,7 +35,7 @@ rgb({{ (107 + t * (30 - 107)) | round }},{{ (174 + t * (95 - 174)) | round }},{{
 
 {% block title %}Project 2025 Implementation Scorecard{% endblock %}
 
-{% block content %}
+{% block master %}
 <div class="dashboard">
   <div class="banner">
     <h1>PROJECT 2025 IMPLEMENTATION SCORECARD</h1>
@@ -62,7 +62,7 @@ rgb({{ (107 + t * (30 - 107)) | round }},{{ (174 + t * (95 - 174)) | round }},{{
       <div class="chapter-rows">
         {% for ch in sec.chapters %}
         {%- set bp = ((ch.scores.mean_score + 2) / 4 * 100) if ch.scores.mean_score is number else 50 -%}
-        <a href="/chapter/{{ ch.key }}" class="chapter-row" role="button" tabindex="0"
+        <a href="/chapter/{{ ch.key }}" class="chapter-row" data-chapter="{{ ch.key }}" role="button" tabindex="0"
           aria-label="{{ ch.title }}, score {{ formatScore(ch.scores.mean_score) }}" style="text-decoration:none;color:inherit">
           <span class="ch-num">{{ ch.key }}</span>
           <span class="ch-title">{{ ch.title }}</span>
@@ -86,4 +86,54 @@ rgb({{ (107 + t * (30 - 107)) | round }},{{ (174 + t * (95 - 174)) | round }},{{
     {% endfor %}
   </div>
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function() {
+  var detailPanel = document.getElementById('detail-panel');
+  var activeRow = null;
+
+  document.querySelectorAll('.chapter-row[data-chapter]').forEach(function(row) {
+    row.addEventListener('click', function(e) {
+      e.preventDefault();
+      var key = row.dataset.chapter;
+
+      // Highlight active row
+      if (activeRow) activeRow.classList.remove('active');
+      row.classList.add('active');
+      activeRow = row;
+
+      // Show loading state
+      detailPanel.innerHTML = '<div class="detail-placeholder"><p>Loading...</p></div>';
+
+      // Fetch chapter fragment
+      fetch('/chapter/' + key + '?fragment=1')
+        .then(function(res) {
+          if (!res.ok) throw new Error('Not found');
+          return res.text();
+        })
+        .then(function(html) {
+          detailPanel.innerHTML = html;
+          detailPanel.scrollTop = 0;
+
+          // Bind expand/collapse on proposal rows
+          detailPanel.querySelectorAll('.proposal-row').forEach(function(prow) {
+            prow.addEventListener('click', function() {
+              var id = prow.dataset.id;
+              var ev = document.getElementById('ev-' + id);
+              if (!ev) return;
+              var show = ev.style.display === 'none';
+              ev.style.display = show ? 'table-row' : 'none';
+              prow.classList.toggle('expanded', show);
+            });
+          });
+        })
+        .catch(function() {
+          detailPanel.innerHTML = '<div class="detail-placeholder"><p>Chapter not found.</p></div>';
+        });
+    });
+  });
+})();
+</script>
 {% endblock %}

@@ -7,7 +7,18 @@
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-{% block content %}{% endblock %}
+<div class="master-detail">
+  <div class="master-panel" id="master-panel">
+    {% block master %}{% endblock %}
+  </div>
+  <div class="detail-panel" id="detail-panel">
+    {% block detail %}
+    <div class="detail-placeholder">
+      <p>Select a chapter from the left to view details.</p>
+    </div>
+    {% endblock %}
+  </div>
+</div>
 {% block scripts %}{% endblock %}
 </body>
 </html>
