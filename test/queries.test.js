@@ -22,7 +22,7 @@ test('getSections returns 5 sections with chapters', async () => {
     expect(s.distribution).toBeDefined();
     s.chapters.forEach(ch => {
       expect(ch.key).toMatch(/^CH\d{2}/);
-      expect(ch.mean_score).toBeDefined();
+      expect(ch.scores.mean_score).toBeDefined();
     });
   });
 });
