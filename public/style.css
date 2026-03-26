@@ -1,0 +1,625 @@
+/* ============================================================
+   Project 2025 Implementation Scorecard — Stylesheet
+   ============================================================ */
+
+/* ── RESET ── */
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* ── CSS CUSTOM PROPERTIES ── */
+:root {
+  /* Layout colors */
+  --bg: #f0f2f5;
+  --card: #fff;
+  --text: #1a1a2e;
+  --text2: #4a4a6a;
+  --text3: #8888a0;
+  --bdr: #dfe1e6;
+  --shadow: 0 1px 3px rgba(0, 0, 0, .08);
+
+  /* Score colors */
+  --s2: #1e5fa8;   /* score +2 */
+  --s1: #6baed6;   /* score +1 */
+  --s0: #b0b0b0;   /* score  0 */
+  --sm1: #fdae6b;  /* score -1 */
+  --sm2: #d94701;  /* score -2 */
+  --na: #e0e0e0;   /* N/A      */
+
+  /* Typography */
+  --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+/* ── BASE ── */
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.4;
+}
+
+a {
+  color: #2563eb;
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+/* ============================================================
+   DASHBOARD
+   ============================================================ */
+.dashboard {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 12px;
+}
+
+/* ── Banner ── */
+.banner {
+  text-align: center;
+  padding: 10px 0 6px;
+  flex-shrink: 0;
+}
+
+.banner h1 {
+  font-size: 15px;
+  letter-spacing: 1.5px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.banner-stats {
+  display: flex;
+  justify-content: center;
+  gap: 48px;
+  margin-bottom: 3px;
+}
+
+.stat-value {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.stat-label {
+  font-size: 10px;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: .8px;
+}
+
+.banner-context {
+  font-size: 10px;
+  color: var(--text3);
+}
+
+/* ── Sections grid ── */
+.sections {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1;
+  min-height: 0;
+}
+
+.section-card {
+  background: var(--card);
+  border-radius: 5px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-height: 0;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 3px 10px;
+  background: var(--text);
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: .5px;
+  flex-shrink: 0;
+}
+
+.section-score {
+  font-weight: 700;
+  font-size: 11px;
+}
+
+/* ── Chapter rows ── */
+.chapter-rows {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.chapter-row {
+  display: flex;
+  align-items: center;
+  padding: 1px 10px;
+  cursor: pointer;
+  border-bottom: 1px solid #f0f0f3;
+  font-size: 11.5px;
+  flex-shrink: 0;
+  min-height: 0;
+  transition: background .12s;
+}
+
+.chapter-row:last-child {
+  border-bottom: none;
+}
+
+.chapter-row:hover {
+  background: #f4f6fa;
+}
+
+.ch-num {
+  width: 38px;
+  font-weight: 600;
+  color: var(--text2);
+  font-size: 10px;
+  flex-shrink: 0;
+}
+
+.ch-title {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 0 6px;
+  font-size: 11px;
+}
+
+.ch-bar {
+  width: 100px;
+  height: 5px;
+  background: #ecedf0;
+  border-radius: 3px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.ch-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+}
+
+.ch-score {
+  width: 40px;
+  text-align: right;
+  font-weight: 700;
+  font-size: 11px;
+  flex-shrink: 0;
+}
+
+/* ── Section footer / distribution ── */
+.section-footer {
+  display: flex;
+  align-items: center;
+  padding: 2px 10px;
+  font-size: 9.5px;
+  color: var(--text3);
+  border-top: 1px solid var(--bdr);
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.section-footer .dist-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.section-footer .dist-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.dist-total {
+  margin-left: auto;
+  font-weight: 600;
+}
+
+/* ============================================================
+   DETAIL VIEW
+   ============================================================ */
+.detail {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 16px 20px 60px;
+}
+
+.back-link {
+  display: inline-block;
+  margin-bottom: 12px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.detail-header {
+  margin-bottom: 16px;
+}
+
+.detail-header h2 {
+  font-size: 18px;
+  letter-spacing: .8px;
+  margin-bottom: 8px;
+}
+
+.author-info {
+  font-size: 13px;
+  color: var(--text2);
+  line-height: 1.5;
+  margin-bottom: 8px;
+}
+
+.chapter-stats {
+  display: flex;
+  gap: 20px;
+  font-size: 14px;
+  flex-wrap: wrap;
+}
+
+.detail-score {
+  font-weight: 700;
+  font-size: 18px;
+}
+
+.chapter-stats .advancing {
+  color: var(--text2);
+}
+
+.author-analysis {
+  background: #f8f9fb;
+  border-left: 3px solid var(--text2);
+  padding: 10px 14px;
+  margin-bottom: 16px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text2);
+}
+
+/* ── Distribution bar ── */
+.dist-bar {
+  display: flex;
+  height: 28px;
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 18px;
+}
+
+.dist-segment {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  transition: width .3s;
+}
+
+.dist-label {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #fff;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .3);
+  padding: 0 4px;
+}
+
+/* ── Proposal table ── */
+.proposal-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.proposal-table thead {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.proposal-table th {
+  background: var(--text);
+  color: #fff;
+  padding: 6px 8px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .4px;
+}
+
+.proposal-table th:first-child {
+  width: 44px;
+}
+
+.proposal-table th:nth-child(2) {
+  width: 52px;
+}
+
+.proposal-table th:nth-child(4) {
+  width: 140px;
+}
+
+.proposal-table th:last-child {
+  width: 50px;
+}
+
+.proposal-row {
+  cursor: pointer;
+  transition: background .12s;
+}
+
+.proposal-row:hover {
+  background: #f4f6fa;
+}
+
+.proposal-row td {
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--bdr);
+  vertical-align: middle;
+}
+
+.proposal-row.expanded {
+  background: #eef1f7;
+  font-weight: 600;
+}
+
+.prop-name {
+  max-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.prop-type {
+  font-size: 11px;
+  color: var(--text3);
+}
+
+/* ── Score badge ── */
+.score-badge {
+  display: inline-block;
+  width: 32px;
+  text-align: center;
+  padding: 2px 0;
+  border-radius: 3px;
+  color: #fff;
+  font-weight: 700;
+  font-size: 11px;
+}
+
+/* ============================================================
+   EVIDENCE PANEL
+   ============================================================ */
+.evidence-row td {
+  padding: 0 !important;
+  border-bottom: 2px solid var(--bdr);
+}
+
+.evidence-panel {
+  padding: 12px 16px 16px;
+  background: #f8f9fb;
+  border-left: 3px solid var(--s1);
+}
+
+.evidence-panel .prop-text {
+  margin-bottom: 10px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+.evidence-panel .prop-meta {
+  font-size: 11px;
+  color: var(--text3);
+  margin-bottom: 10px;
+}
+
+.evidence-panel .evidence-summary {
+  font-size: 12.5px;
+  margin-bottom: 8px;
+  line-height: 1.5;
+}
+
+.evidence-panel .prop-notes {
+  font-size: 12px;
+  color: var(--text2);
+  margin-bottom: 10px;
+  font-style: italic;
+}
+
+.evidence-entries-title {
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.evidence-entry {
+  border: 1px solid var(--bdr);
+  border-radius: 4px;
+  padding: 8px 10px;
+  margin-bottom: 6px;
+  background: #fff;
+  font-size: 12px;
+}
+
+.ev-header {
+  font-weight: 600;
+  margin-bottom: 2px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ev-date {
+  font-size: 11px;
+  color: var(--text3);
+  margin-bottom: 2px;
+}
+
+.ev-summary {
+  margin-bottom: 3px;
+  line-height: 1.4;
+}
+
+.ev-url {
+  font-size: 11px;
+  margin-bottom: 2px;
+  word-break: break-all;
+}
+
+.ev-direction {
+  font-size: 11px;
+  color: var(--text2);
+}
+
+.ev-verification {
+  font-size: 11px;
+  color: var(--text3);
+  margin-top: 2px;
+}
+
+.author-flag {
+  display: inline-block;
+  margin-top: 3px;
+  font-size: 11px;
+  color: #b45309;
+  font-weight: 600;
+}
+
+/* ── Verification badges ── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.badge-verified {
+  background: #dbeafe;
+  color: var(--s2);
+}
+
+.badge-redirect {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.badge-partial {
+  background: #fef9c3;
+  color: #a16207;
+}
+
+.badge-notfound {
+  background: #ffedd5;
+  color: var(--sm2);
+}
+
+.badge-unchecked {
+  background: #f3f4f6;
+  color: #6b7280;
+}
+
+.badge-paywall {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.badge-mismatch {
+  background: #ffedd5;
+  color: var(--sm2);
+}
+
+/* ============================================================
+   PRINT STYLES
+   ============================================================ */
+@media print {
+  body {
+    background: #fff;
+  }
+
+  .detail,
+  .back-link {
+    display: none !important;
+  }
+
+  .dashboard {
+    padding: 0;
+    max-width: 100%;
+  }
+
+  .banner {
+    padding: 8px 0 4px;
+  }
+
+  .section-card {
+    box-shadow: none;
+    border: 1px solid #ccc;
+    break-inside: avoid;
+  }
+
+  .chapter-row {
+    padding: 1px 6px;
+  }
+
+  .chapter-row:hover {
+    background: transparent;
+  }
+}
+
+/* ============================================================
+   RESPONSIVE — SMALL SCREENS
+   ============================================================ */
+@media screen and (max-width: 768px) {
+  .banner h1 {
+    font-size: 13px;
+  }
+
+  .stat-value {
+    font-size: 22px;
+  }
+
+  .ch-bar {
+    width: 60px;
+  }
+
+  .sections {
+    gap: 4px;
+  }
+
+  .chapter-row {
+    font-size: 10px;
+  }
+
+  .detail {
+    padding: 10px;
+  }
+}
