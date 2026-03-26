@@ -1,0 +1,89 @@
+{% extends "layout.njk" %}
+
+{#- ── Score-to-color macro (interpolates between anchor points) ── -#}
+{% macro scoreColor(score) -%}
+{%- if score is not number -%}
+#e0e0e0
+{%- elif score <= -2 -%}
+#d94701
+{%- elif score <= -1 -%}
+{%- set t = (score + 2) -%}
+rgb({{ (217 + t * (253 - 217)) | round }},{{ (71 + t * (174 - 71)) | round }},{{ (1 + t * (107 - 1)) | round }})
+{%- elif score <= 0 -%}
+{%- set t = (score + 1) -%}
+rgb({{ (253 + t * (176 - 253)) | round }},{{ (174 + t * (176 - 174)) | round }},{{ (107 + t * (176 - 107)) | round }})
+{%- elif score <= 1 -%}
+{%- set t = score -%}
+rgb({{ (176 + t * (107 - 176)) | round }},{{ (176 + t * (174 - 176)) | round }},{{ (176 + t * (214 - 176)) | round }})
+{%- elif score <= 2 -%}
+{%- set t = (score - 1) -%}
+rgb({{ (107 + t * (30 - 107)) | round }},{{ (174 + t * (95 - 174)) | round }},{{ (214 + t * (168 - 214)) | round }})
+{%- else -%}
+#1e5fa8
+{%- endif -%}
+{%- endmacro %}
+
+{#- ── Format score with sign ── -#}
+{% macro formatScore(v) -%}
+{%- if v is not number -%}N/A{%- elif v > 0 -%}+{{ v | toFixed(2) }}{%- else -%}{{ v | toFixed(2) }}{%- endif -%}
+{%- endmacro %}
+
+{#- ── Format integer score with sign ── -#}
+{% macro formatScoreInt(v) -%}
+{%- if v is not number -%}N/A{%- elif v > 0 -%}+{{ v }}{%- else -%}{{ v }}{%- endif -%}
+{%- endmacro %}
+
+{% block title %}Project 2025 Implementation Scorecard{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+  <div class="banner">
+    <h1>PROJECT 2025 IMPLEMENTATION SCORECARD</h1>
+    <div class="banner-stats">
+      <div class="stat">
+        <div class="stat-value" style="color:{{ scoreColor(overall.mean_score) }}">{{ formatScore(overall.mean_score) }} / 2.00</div>
+        <div class="stat-label">Overall Score</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value">{{ overall.pct_advancing }}%</div>
+        <div class="stat-label">Proposals Advancing</div>
+      </div>
+    </div>
+    <div class="banner-context">{{ overall.total_proposals }} proposals evaluated across {{ overall.chapter_count }} chapters &bull; Based on the {{ meta.source }} &bull; Evaluation date: {{ meta.evaluation_date }}</div>
+  </div>
+
+  <div class="sections">
+    {% for sec in sections %}
+    <div class="section-card" style="flex:{{ sec.chapters | length }} 1 0%">
+      <div class="section-header">
+        <span>SECTION {{ sec.number }}: {{ sec.title | upper }}</span>
+        <span class="section-score" style="color:{{ scoreColor(sec.mean_score) }}">{{ formatScore(sec.mean_score) }}</span>
+      </div>
+      <div class="chapter-rows">
+        {% for ch in sec.chapters %}
+        {%- set bp = ((ch.scores.mean_score + 2) / 4 * 100) if ch.scores.mean_score is number else 50 -%}
+        <a href="/chapter/{{ ch.key }}" class="chapter-row" role="button" tabindex="0"
+          aria-label="{{ ch.title }}, score {{ formatScore(ch.scores.mean_score) }}" style="text-decoration:none;color:inherit">
+          <span class="ch-num">{{ ch.key }}</span>
+          <span class="ch-title">{{ ch.title }}</span>
+          <span class="ch-bar"><span class="ch-bar-fill" style="width:{{ bp | round(1) }}%;background:{{ scoreColor(ch.scores.mean_score) }}"></span></span>
+          <span class="ch-score" style="color:{{ scoreColor(ch.scores.mean_score) }}">{{ formatScore(ch.scores.mean_score) }}</span>
+        </a>
+        {% endfor %}
+      </div>
+      <div class="section-footer">
+        <span class="dist-item"><span class="dist-dot" style="background:#1e5fa8"></span>+2: {{ sec.distribution.plus2 }}</span>
+        <span class="dist-item"><span class="dist-dot" style="background:#6baed6"></span>+1: {{ sec.distribution.plus1 }}</span>
+        <span class="dist-item"><span class="dist-dot" style="background:#b0b0b0"></span>0: {{ sec.distribution.zero }}</span>
+        <span class="dist-item"><span class="dist-dot" style="background:#fdae6b"></span>&minus;1: {{ sec.distribution.minus1 }}</span>
+        <span class="dist-item"><span class="dist-dot" style="background:#d94701"></span>&minus;2: {{ sec.distribution.minus2 }}</span>
+        {% if sec.distribution.na > 0 %}
+        <span class="dist-item"><span class="dist-dot" style="background:#e0e0e0"></span>N/A: {{ sec.distribution.na }}</span>
+        {% endif %}
+        <span class="dist-total">{{ sec.total_proposals }} proposals</span>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

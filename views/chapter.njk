@@ -1,0 +1,176 @@
+{% extends "layout.njk" %}
+
+{#- ── Score-to-color macro (interpolates between anchor points) ── -#}
+{% macro scoreColor(score) -%}
+{%- if score is not number -%}
+#e0e0e0
+{%- elif score <= -2 -%}
+#d94701
+{%- elif score <= -1 -%}
+{%- set t = (score + 2) -%}
+rgb({{ (217 + t * (253 - 217)) | round }},{{ (71 + t * (174 - 71)) | round }},{{ (1 + t * (107 - 1)) | round }})
+{%- elif score <= 0 -%}
+{%- set t = (score + 1) -%}
+rgb({{ (253 + t * (176 - 253)) | round }},{{ (174 + t * (176 - 174)) | round }},{{ (107 + t * (176 - 107)) | round }})
+{%- elif score <= 1 -%}
+{%- set t = score -%}
+rgb({{ (176 + t * (107 - 176)) | round }},{{ (176 + t * (174 - 176)) | round }},{{ (176 + t * (214 - 176)) | round }})
+{%- elif score <= 2 -%}
+{%- set t = (score - 1) -%}
+rgb({{ (107 + t * (30 - 107)) | round }},{{ (174 + t * (95 - 174)) | round }},{{ (214 + t * (168 - 214)) | round }})
+{%- else -%}
+#1e5fa8
+{%- endif -%}
+{%- endmacro %}
+
+{#- ── Format score with sign ── -#}
+{% macro formatScore(v) -%}
+{%- if v is not number -%}N/A{%- elif v > 0 -%}+{{ v | toFixed(2) }}{%- else -%}{{ v | toFixed(2) }}{%- endif -%}
+{%- endmacro %}
+
+{#- ── Format integer score with sign ── -#}
+{% macro formatScoreInt(v) -%}
+{%- if v is not number -%}N/A{%- elif v > 0 -%}+{{ v }}{%- else -%}{{ v }}{%- endif -%}
+{%- endmacro %}
+
+{#- ── Verification badge macro ── -#}
+{% macro verificationBadge(verdict) -%}
+{%- if verdict == "VERIFIED" -%}
+<span class="badge badge-verified" title="Verified">&#10003;</span>
+{%- elif verdict == "REDIRECT" -%}
+<span class="badge badge-redirect" title="Redirect confirmed">&#8599;</span>
+{%- elif verdict == "PARTIAL" -%}
+<span class="badge badge-partial" title="Partially verified">&#9888;</span>
+{%- elif verdict == "NOT FOUND" -%}
+<span class="badge badge-notfound" title="Not found">&#10007;</span>
+{%- elif verdict == "NOT CHECKED" -%}
+<span class="badge badge-unchecked" title="Not checked">?</span>
+{%- elif verdict == "PAYWALL" -%}
+<span class="badge badge-paywall" title="Behind paywall">&#128274;</span>
+{%- elif verdict == "MISMATCH" -%}
+<span class="badge badge-mismatch" title="Content mismatch">&#10007;</span>
+{%- elif verdict == "HALLUCINATED" -%}
+<span class="badge badge-notfound" title="Hallucinated">&#10007;</span>
+{%- else -%}
+<span class="badge">{{ verdict }}</span>
+{%- endif -%}
+{%- endmacro %}
+
+{% block title %}Chapter {{ chapter.number }}{{ chapter.sub_id or '' }}: {{ chapter.title }} — Project 2025 Scorecard{% endblock %}
+
+{% block content %}
+<div class="detail">
+  <a href="/" class="back-link">&larr; Back to Dashboard</a>
+
+  <div class="detail-header">
+    <h2>CHAPTER {{ chapter.number }}{{ chapter.sub_id or '' }}: {{ chapter.title | upper }}</h2>
+    <div class="author-info">
+      <div><strong>Author:</strong> {{ chapter.author.name }}</div>
+      <div><strong>Influence Vector:</strong> {{ chapter.author.influence_vector }}</div>
+      <div><strong>Organization:</strong> {{ chapter.author.organization }}</div>
+      <div><strong>Current Role:</strong> {{ chapter.author.current_role }}</div>
+    </div>
+    <div class="chapter-stats">
+      <span class="detail-score" style="color:{{ scoreColor(chapter.scores.mean_score) }}">Chapter Score: {{ formatScore(chapter.scores.mean_score) }} / 2.00</span>
+      <span class="advancing">Proposals: {{ chapter.scores.total }} total | {{ chapter.scores.pct_advancing }}% advancing</span>
+    </div>
+  </div>
+
+  <div class="author-analysis"><p>{{ chapter.selection_analysis }}</p></div>
+
+  {#- ── Distribution bar ── -#}
+  {% set dist = chapter.scores.distribution %}
+  {% set total = chapter.scores.total %}
+  {% if total > 0 %}
+  <div class="dist-bar">
+    {% set segments = [
+      { key: 'plus2', label: '+2', color: '#1e5fa8', darkText: false },
+      { key: 'plus1', label: '+1', color: '#6baed6', darkText: true },
+      { key: 'zero', label: '0', color: '#b0b0b0', darkText: true },
+      { key: 'minus1', label: '\u22121', color: '#fdae6b', darkText: true },
+      { key: 'minus2', label: '\u22122', color: '#d94701', darkText: false }
+    ] %}
+    {% for seg in segments %}
+      {% set n = dist[seg.key] or 0 %}
+      {% if n > 0 %}
+      <div class="dist-segment" style="width:{{ (n / total * 100) | round(1) }}%;background:{{ seg.color }}">
+        <span class="dist-label" style="color:{{ '#333' if seg.darkText else '#fff' }}">{{ seg.label }}: {{ n }}</span>
+      </div>
+      {% endif %}
+    {% endfor %}
+    {% if dist.na > 0 %}
+    <div class="dist-segment" style="width:{{ (dist.na / total * 100) | round(1) }}%;background:#e0e0e0">
+      <span class="dist-label" style="color:#333">N/A: {{ dist.na }}</span>
+    </div>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {#- ── Proposal table ── -#}
+  <table class="proposal-table">
+    <thead>
+      <tr>
+        <th>#</th><th>Score</th><th>Proposal</th><th>Type</th><th>Page</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in chapter.proposals %}
+      {% set sc = p.score if p.score is number else None %}
+      {% set disp = formatScoreInt(p.score) %}
+      {% set col = scoreColor(p.score) %}
+      {% set num = p.id.split('-') | last %}
+      <tr class="proposal-row" data-id="{{ p.id }}">
+        <td>{{ num }}</td>
+        <td><span class="score-badge" style="background:{{ col }}">{{ disp }}</span></td>
+        <td class="prop-name" title="{{ p.short_name }}">{{ p.short_name }}</td>
+        <td class="prop-type">{{ p.type }}</td>
+        <td>{{ p.page }}</td>
+      </tr>
+      <tr class="evidence-row" id="ev-{{ p.id }}" style="display:none">
+        <td colspan="5">
+          <div class="evidence-panel">
+            <div class="prop-text"><strong>PROPOSAL TEXT:</strong><br>{{ p.full_text }}</div>
+            <div class="prop-meta">Page: {{ p.page }} | Type: {{ p.type }}{% if p.confidence %} | Confidence: {{ p.confidence }}{% endif %}</div>
+            <div class="evidence-summary"><strong>EVIDENCE SUMMARY:</strong><br>{{ p.evidence_summary }}</div>
+            {% if p.notes %}
+            <div class="prop-notes"><strong>Notes:</strong> {{ p.notes }}</div>
+            {% endif %}
+            {% if p.evidence and p.evidence | length > 0 %}
+            <div class="evidence-entries-title">EVIDENCE ({{ p.evidence | length }} sources):</div>
+            {% for ev in p.evidence %}
+            <div class="evidence-entry">
+              <div class="ev-header">{{ verificationBadge(ev.verdict) }} <strong>TIER {{ ev.tier }}</strong> &mdash; {{ ev.tier_label }}</div>
+              <div class="ev-date">{{ ev.date or 'N/A' }}</div>
+              <div class="ev-summary">{{ ev.summary }}</div>
+              <div class="ev-url">{% if ev.url and "http" in ev.url %}<a href="{{ ev.url }}" target="_blank" rel="noopener">{{ ev.url }}</a>{% else %}{{ ev.url }}{% endif %}</div>
+              <div class="ev-direction">Direction: {{ ev.direction }}</div>
+              <div class="ev-verification">Verification: {{ ev.verdict }}{% if ev.verification_notes %} &mdash; {{ ev.verification_notes }}{% endif %}</div>
+              {% if ev.author_org_flag %}
+              <div class="author-flag">&#9873; Author-affiliated source{% if ev.author_org_note %} &mdash; {{ ev.author_org_note }}{% endif %}</div>
+              {% endif %}
+            </div>
+            {% endfor %}
+            {% endif %}
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.querySelectorAll('.proposal-row').forEach(function(row) {
+  row.addEventListener('click', function() {
+    var id = row.dataset.id;
+    var ev = document.getElementById('ev-' + id);
+    if (!ev) return;
+    var show = ev.style.display === 'none';
+    ev.style.display = show ? 'table-row' : 'none';
+    row.classList.toggle('expanded', show);
+  });
+});
+</script>
+{% endblock %}
