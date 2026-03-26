@@ -94,6 +94,10 @@ if (require.main === module) {
   app.listen(port, () => {
     console.log(`Server listening on http://localhost:${port}`);
   });
+
+  // Start inbox watcher alongside server
+  const { startWatcher } = require('./watcher');
+  startWatcher();
 }
 
 module.exports = app;

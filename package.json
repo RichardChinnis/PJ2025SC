@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node server.js",
     "test": "jest",
-    "migrate": "node migrate.js"
+    "migrate": "node migrate.js",
+    "watcher": "node watcher.js"
   },
   "jest": {
     "testEnvironment": "node"
