@@ -80,8 +80,8 @@ rgb({{ (107 + t * (30 - 107)) | round }},{{ (174 + t * (95 - 174)) | round }},{{
       { key: 'plus2', label: '+2', color: '#1e5fa8', darkText: false },
       { key: 'plus1', label: '+1', color: '#6baed6', darkText: true },
       { key: 'zero', label: '0', color: '#b0b0b0', darkText: true },
-      { key: 'minus1', label: '\u22121', color: '#fdae6b', darkText: true },
-      { key: 'minus2', label: '\u22122', color: '#d94701', darkText: false }
+      { key: 'minus1', label: '-1', color: '#fdae6b', darkText: true },
+      { key: 'minus2', label: '-2', color: '#d94701', darkText: false }
     ] %}
     {% for seg in segments %}
       {% set n = dist[seg.key] or 0 %}
