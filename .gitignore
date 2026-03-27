@@ -1,2 +1,7 @@
 node_modules/
 .env
+*.dump
+inbox/processed/
+inbox/evidence/*.json
+inbox/scores/*.json
+inbox/verification/*.json
