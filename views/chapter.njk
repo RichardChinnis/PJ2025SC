@@ -76,7 +76,7 @@ rgb({{ (107 + t * (30 - 107)) | round }},{{ (174 + t * (95 - 174)) | round }},{{
     </div>
     <div class="chapter-stats">
       <span class="detail-score" style="color:{{ scoreColor(chapter.scores.mean_score) }}">Chapter Score: {{ formatScore(chapter.scores.mean_score) }} / 2.00</span>
-      <span class="advancing">Proposals: {{ chapter.scores.total }} total | {{ chapter.scores.pct_advancing }}% advancing</span>
+      <span class="advancing">Proposals: {{ chapter.scores.total }} total | {{ chapter.scores.pct_advancing }}% advancing{% if chapter.last_refreshed %} | Last refreshed: {{ chapter.last_refreshed }}{% endif %}</span>
     </div>
   </div>
 

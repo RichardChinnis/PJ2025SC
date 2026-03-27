@@ -140,7 +140,7 @@ async function getChapter(key) {
     `
     SELECT
       c.key, c.number, c.sub_id, c.title, c.folder,
-      c.section_number, c.section_title,
+      c.section_number, c.section_title, c.last_refreshed,
       a.name              AS author_name,
       a.influence_vector  AS author_influence_vector,
       a.organization      AS author_organization,
@@ -254,6 +254,7 @@ async function getChapter(key) {
     folder: ch.folder,
     section_number: ch.section_number,
     section_title: ch.section_title,
+    last_refreshed: ch.last_refreshed,
     author: {
       name: ch.author_name,
       influence_vector: ch.author_influence_vector,

@@ -10,7 +10,8 @@ CREATE TABLE IF NOT EXISTS chapters (
   title TEXT NOT NULL,
   folder TEXT NOT NULL,
   section_number INTEGER NOT NULL,
-  section_title TEXT NOT NULL
+  section_title TEXT NOT NULL,
+  last_refreshed DATE
 );
 
 CREATE TABLE IF NOT EXISTS authors (
