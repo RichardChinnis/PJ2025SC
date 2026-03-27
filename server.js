@@ -13,10 +13,16 @@ const env = nunjucks.configure(path.join(__dirname, 'views'), {
   express: app,
 });
 
-// Register custom toFixed filter
+// Register custom filters
 env.addFilter('toFixed', (num, digits) => {
   if (typeof num !== 'number' || isNaN(num)) return '0.00';
   return num.toFixed(digits);
+});
+
+env.addFilter('dateShort', (val) => {
+  if (!val) return '';
+  const d = new Date(val);
+  return `${d.getUTCMonth() + 1}/${d.getUTCDate()}/${String(d.getUTCFullYear()).slice(2)}`;
 });
 
 // Static files
