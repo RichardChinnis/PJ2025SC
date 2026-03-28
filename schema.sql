@@ -52,7 +52,8 @@ CREATE TABLE IF NOT EXISTS evidence (
   direction TEXT NOT NULL,
   author_org_flag BOOLEAN DEFAULT FALSE,
   author_org_note TEXT,
-  created_date DATE NOT NULL DEFAULT CURRENT_DATE
+  created_date DATE NOT NULL DEFAULT CURRENT_DATE,
+  UNIQUE (proposal_id, url)
 );
 
 CREATE TABLE IF NOT EXISTS verification (
