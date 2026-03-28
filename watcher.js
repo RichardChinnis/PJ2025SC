@@ -2,7 +2,13 @@
 require('dotenv').config();
 const fs = require('fs');
 const path = require('path');
-const { pool } = require('./db');
+const { Pool } = require('pg');
+const bus = require('./events');
+
+// Watcher needs write access, so use the owner connection
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL_OWNER || process.env.DATABASE_URL,
+});
 
 const INBOX = path.join(__dirname, 'inbox');
 const PROCESSED = path.join(INBOX, 'processed');
@@ -30,14 +36,15 @@ async function processEvidence(data, filename) {
           console.warn(`  Skipping evidence with missing fields for ${entry.proposal_id}`);
           continue;
         }
-        await client.query(
+        const { rowCount } = await client.query(
           `INSERT INTO evidence (proposal_id, url, tier, tier_label, date, summary, direction, author_org_flag, author_org_note, created_date)
-           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,CURRENT_DATE)`,
+           SELECT $1::text,$2::text,$3::int,$4::text,$5::text,$6::text,$7::text,$8::boolean,$9::text,CURRENT_DATE
+           WHERE NOT EXISTS (SELECT 1 FROM evidence WHERE proposal_id = $1::text AND url = $2::text)`,
           [entry.proposal_id, ev.url, ev.tier, ev.tier_label || tierLabel(ev.tier),
            ev.date || null, ev.summary, ev.direction,
            ev.author_org_flag || false, ev.author_org_note || null]
         );
-        inserted++;
+        inserted += rowCount;
       }
     }
     await client.query('COMMIT');
@@ -71,14 +78,15 @@ async function processScores(data, filename) {
       if (Array.isArray(entry.evidence)) {
         for (const ev of entry.evidence) {
           if (!ev.url || !ev.tier || !ev.summary || !ev.direction) continue;
-          await client.query(
+          const { rowCount } = await client.query(
             `INSERT INTO evidence (proposal_id, url, tier, tier_label, date, summary, direction, author_org_flag, author_org_note, created_date)
-             VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,CURRENT_DATE)`,
+             SELECT $1::text,$2::text,$3::int,$4::text,$5::text,$6::text,$7::text,$8::boolean,$9::text,CURRENT_DATE
+             WHERE NOT EXISTS (SELECT 1 FROM evidence WHERE proposal_id = $1::text AND url = $2::text)`,
             [entry.proposal_id, ev.url, ev.tier, ev.tier_label || tierLabel(ev.tier),
              ev.date || null, ev.summary, ev.direction,
              ev.author_org_flag || false, ev.author_org_note || null]
           );
-          evidenceInserted++;
+          evidenceInserted += rowCount;
         }
       }
       // Update score
@@ -211,6 +219,7 @@ async function processFile(dir, filename) {
     }
 
     await bumpVersion();
+    bus.emit('version:changed');
     const dest = moveToProcessed(filepath, filename);
     console.log(`  Version bumped. Moved to ${path.basename(dest)}`);
   } catch (err) {
