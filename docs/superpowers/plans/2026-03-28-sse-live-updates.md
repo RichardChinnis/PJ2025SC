@@ -718,7 +718,7 @@ git commit -m "feat: add last-updated timestamp styling"
 ```bash
 #!/bin/bash
 # Add SSE proxy configuration for PJ2025SC
-# Run with: sudo bash /var/www/html/PJ2025SC/setup-apache-sse.sh
+# Run with: sudo bash setup-apache-sse.sh
 
 set -e
 
@@ -828,7 +828,7 @@ pm2 restart pj2025sc
 In a separate terminal:
 
 ```bash
-sudo bash /var/www/html/PJ2025SC/setup-apache-sse.sh
+sudo bash setup-apache-sse.sh
 ```
 
 - [ ] **Step 3: Verify SSE through Apache**
@@ -844,7 +844,7 @@ Expected: SSE data arrives immediately (not buffered).
 Open the dashboard in a browser. Then trigger a version bump:
 
 ```bash
-echo '[]' > /var/www/html/PJ2025SC/inbox/scores/test-sse.json
+echo '[]' > inbox/scores/test-sse.json
 ```
 
 Expected: The watcher processes the empty array, bumps the version, SSE pushes to the browser, and the "Last updated" timestamp appears/updates. No page reload needed.

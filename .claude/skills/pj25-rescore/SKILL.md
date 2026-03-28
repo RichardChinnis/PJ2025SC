@@ -38,7 +38,7 @@ SELECT e.proposal_id, e.url, e.tier, e.tier_label, e.summary, e.direction, v.ver
 
 Use the `Write` tool to write the complete JSON array to this exact path:
 
-`/var/www/html/PJ2025SC/inbox/scores/$ARGUMENTS-rescore.json`
+`inbox/scores/$ARGUMENTS-rescore.json`
 
 JSON format:
 
@@ -63,7 +63,7 @@ If no scores change, write an empty array `[]`.
 Confirm the scores file was processed:
 
 ```
-ls /var/www/html/PJ2025SC/inbox/processed/ | grep $ARGUMENTS-rescore
+ls inbox/processed/ | grep $ARGUMENTS-rescore
 ```
 
 If not processed, check: `pm2 logs pj2025sc --lines 20 --nostream`

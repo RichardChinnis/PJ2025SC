@@ -46,7 +46,7 @@ SELECT e.proposal_id, e.url FROM evidence e WHERE e.proposal_id LIKE '$ARGUMENTS
 
 After all research is complete, use the `Write` tool to write the complete JSON array to this exact path:
 
-`/var/www/html/PJ2025SC/inbox/evidence/$ARGUMENTS-refresh-evidence.json`
+`inbox/evidence/$ARGUMENTS-refresh-evidence.json`
 
 JSON format:
 
@@ -76,7 +76,7 @@ Tier labels: 1="Official Government", 2="Nonpartisan Institutional", 3="Quality 
 The inbox watcher will automatically insert the evidence. Confirm the file was processed:
 
 ```
-ls /var/www/html/PJ2025SC/inbox/processed/ | grep $ARGUMENTS-refresh-evidence
+ls inbox/processed/ | grep $ARGUMENTS-refresh-evidence
 ```
 
 If the file hasn't been processed after a few seconds, check for errors: `pm2 logs pj2025sc --lines 20 --nostream`
@@ -114,7 +114,7 @@ SELECT e.proposal_id, e.url, e.tier, e.tier_label, e.summary, e.direction, v.ver
 
 Use the `Write` tool to write the complete JSON array to this exact path:
 
-`/var/www/html/PJ2025SC/inbox/scores/$ARGUMENTS-refresh-scores.json`
+`inbox/scores/$ARGUMENTS-refresh-scores.json`
 
 JSON format:
 
@@ -139,7 +139,7 @@ After writing, the agent should report: total proposals reviewed, how many chang
 Confirm the scores file was processed:
 
 ```
-ls /var/www/html/PJ2025SC/inbox/processed/ | grep $ARGUMENTS-refresh-scores
+ls inbox/processed/ | grep $ARGUMENTS-refresh-scores
 ```
 
 If not processed, check: `pm2 logs pj2025sc --lines 20 --nostream`

@@ -32,7 +32,7 @@ If no rows returned, report that all evidence in this chapter is recently verifi
 
 After all verification is complete, use the `Write` tool to write the complete JSON array to this exact path:
 
-`/var/www/html/PJ2025SC/inbox/verification/$ARGUMENTS-verify-urls.json`
+`inbox/verification/$ARGUMENTS-verify-urls.json`
 
 JSON format:
 
@@ -55,7 +55,7 @@ After writing, the agent should report: total URLs checked, verdict breakdown, a
 Confirm the file was processed:
 
 ```
-ls /var/www/html/PJ2025SC/inbox/processed/ | grep $ARGUMENTS-verify-urls
+ls inbox/processed/ | grep $ARGUMENTS-verify-urls
 ```
 
 If not processed, check: `pm2 logs pj2025sc --lines 20 --nostream`

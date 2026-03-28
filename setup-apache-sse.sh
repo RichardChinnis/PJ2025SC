@@ -1,6 +1,6 @@
 #!/bin/bash
 # Add SSE proxy configuration for PJ2025SC
-# Run with: sudo bash /var/www/html/PJ2025SC/setup-apache-sse.sh
+# Run from the project root: sudo bash setup-apache-sse.sh
 
 set -e
 

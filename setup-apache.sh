@@ -1,6 +1,6 @@
 #!/bin/bash
 # Add PJ2025SC proxy config to Apache
-# Run with: sudo bash /var/www/html/PJ2025SC/setup-apache.sh
+# Run from the project root: sudo bash setup-apache.sh
 
 set -e
 

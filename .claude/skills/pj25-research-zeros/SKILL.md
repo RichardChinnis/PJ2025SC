@@ -45,7 +45,7 @@ SELECT e.proposal_id, e.url FROM evidence e WHERE e.proposal_id LIKE '$ARGUMENTS
 
 After all research is complete, use the `Write` tool to write the complete JSON array to this exact path:
 
-`/var/www/html/PJ2025SC/inbox/scores/$ARGUMENTS-research-zeros.json`
+`inbox/scores/$ARGUMENTS-research-zeros.json`
 
 JSON format:
 
@@ -83,7 +83,7 @@ The inbox watcher will automatically pick up the JSON file, validate it, write t
 Check that the file was processed:
 
 ```
-ls /var/www/html/PJ2025SC/inbox/processed/ | grep $ARGUMENTS-research-zeros
+ls inbox/processed/ | grep $ARGUMENTS-research-zeros
 ```
 
 If not processed, check: `pm2 logs pj2025sc --lines 20 --nostream`

@@ -1,10 +1,11 @@
 #!/bin/bash
 # PJ2025SC database users setup
-# Run this with: bash /var/www/html/PJ2025SC/setup-db-users.sh
+# Run from the project root: sudo bash setup-db-users.sh
 
 set -e
 
-ENV_FILE="/var/www/html/PJ2025SC/.env"
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+ENV_FILE="$SCRIPT_DIR/.env"
 
 OWNER_PASS=$(openssl rand -base64 18)
 READER_PASS=$(openssl rand -base64 18)
