@@ -281,4 +281,48 @@ async function getChapter(key) {
   };
 }
 
-module.exports = { getVersion, getOverall, getSections, getChapter };
+async function getChapterScores(key) {
+  const { rows: aggRows } = await db.query(
+    `SELECT
+      ROUND(AVG(s.score)::numeric, 2)::float AS mean_score,
+      ROUND(
+        100.0 * COUNT(*) FILTER (WHERE s.score > 0)
+        / NULLIF(COUNT(s.score), 0), 1
+      )::float AS pct_advancing,
+      COUNT(p.id)::int AS total,
+      COUNT(*) FILTER (WHERE s.score = 2)::int AS plus2,
+      COUNT(*) FILTER (WHERE s.score = 1)::int AS plus1,
+      COUNT(*) FILTER (WHERE s.score = 0)::int AS zero,
+      COUNT(*) FILTER (WHERE s.score = -1)::int AS minus1,
+      COUNT(*) FILTER (WHERE s.score = -2)::int AS minus2,
+      COUNT(*) FILTER (WHERE s.score IS NULL)::int AS na
+    FROM proposals p
+    LEFT JOIN scores s ON s.proposal_id = p.id
+    WHERE p.chapter_key = $1`,
+    [key]
+  );
+  if (!aggRows.length) return null;
+  const a = aggRows[0];
+
+  const { rows: proposalRows } = await db.query(
+    `SELECT p.id, s.score
+    FROM proposals p
+    LEFT JOIN scores s ON s.proposal_id = p.id
+    WHERE p.chapter_key = $1
+    ORDER BY p.id`,
+    [key]
+  );
+
+  return {
+    mean_score: a.mean_score,
+    pct_advancing: a.pct_advancing,
+    total: a.total,
+    distribution: {
+      plus2: a.plus2, plus1: a.plus1, zero: a.zero,
+      minus1: a.minus1, minus2: a.minus2, na: a.na,
+    },
+    proposals: proposalRows.map(p => ({ id: p.id, score: p.score })),
+  };
+}
+
+module.exports = { getVersion, getOverall, getSections, getChapter, getChapterScores };
