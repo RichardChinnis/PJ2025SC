@@ -301,7 +301,7 @@ async function getChapterScores(key) {
     WHERE p.chapter_key = $1`,
     [key]
   );
-  if (!aggRows.length) return null;
+  if (!aggRows.length || aggRows[0].total === 0) return null;
   const a = aggRows[0];
 
   const { rows: proposalRows } = await db.query(
