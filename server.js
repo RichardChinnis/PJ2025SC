@@ -4,8 +4,14 @@ const path = require('path');
 const express = require('express');
 const nunjucks = require('nunjucks');
 const queries = require('./queries');
+const bus = require('./events');
+
+// SSE connection management
+const sseClients = new Set();
+let debounceTimer = null;
 
 const app = express();
+const basePath = process.env.BASE_PATH || '';
 
 // Configure Nunjucks
 const env = nunjucks.configure(path.join(__dirname, 'views'), {
@@ -26,7 +32,7 @@ env.addFilter('dateShort', (val) => {
 });
 
 // Static files
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(basePath + '/static', express.static(path.join(__dirname, 'public')));
 
 // In-memory cache with version-based invalidation
 const cache = { version: null, pages: {} };
@@ -48,7 +54,7 @@ async function getCachedPage(pageKey, renderFn) {
 // Helper to render a template and return HTML string
 function render(template, context) {
   return new Promise((resolve, reject) => {
-    env.render(template, context, (err, result) => {
+    env.render(template, { ...context, basePath }, (err, result) => {
       if (err) reject(err);
       else resolve(result);
     });
@@ -56,7 +62,7 @@ function render(template, context) {
 }
 
 // Routes
-app.get('/', async (req, res) => {
+app.get(basePath + '/', async (req, res) => {
   try {
     const html = await getCachedPage('dashboard', async () => {
       const [overall, sections] = await Promise.all([
@@ -76,7 +82,7 @@ app.get('/', async (req, res) => {
   }
 });
 
-app.get('/chapter/:key', async (req, res) => {
+app.get(basePath + '/chapter/:key', async (req, res) => {
   try {
     const key = req.params.key;
     const fragment = req.query.fragment === '1';
@@ -96,6 +102,86 @@ app.get('/chapter/:key', async (req, res) => {
     console.error('Chapter error:', err);
     res.status(500).send('Internal Server Error');
   }
+});
+
+// Lightweight JSON endpoint for chapter scores (used by SSE client)
+app.get(basePath + '/chapter/:key/scores', async (req, res) => {
+  try {
+    const scores = await queries.getChapterScores(req.params.key);
+    if (!scores) return res.status(404).json({ error: 'Chapter not found' });
+    res.json(scores);
+  } catch (err) {
+    console.error('Chapter scores error:', err);
+    res.status(500).json({ error: 'Internal Server Error' });
+  }
+});
+
+// SSE endpoint for live updates
+app.get(basePath + '/events', async (req, res) => {
+  // Set SSE headers
+  res.writeHead(200, {
+    'Content-Type': 'text/event-stream',
+    'Cache-Control': 'no-cache',
+    'Connection': 'keep-alive',
+  });
+
+  // Send current state immediately
+  try {
+    const [version, overall, sections] = await Promise.all([
+      queries.getVersion(),
+      queries.getOverall(),
+      queries.getSections(),
+    ]);
+    const payload = JSON.stringify({ version, overall, sections });
+    res.write(`id:${version}\ndata:${payload}\n\n`);
+  } catch (err) {
+    console.error('SSE initial push error:', err.message);
+  }
+
+  // Add to active connections
+  sseClients.add(res);
+
+  // Heartbeat every 30s to keep connection alive through proxies
+  const heartbeat = setInterval(() => {
+    res.write(':heartbeat\n\n');
+  }, 30000);
+
+  // Clean up on disconnect
+  req.on('close', () => {
+    clearInterval(heartbeat);
+    sseClients.delete(res);
+  });
+});
+
+// Listen for version changes from watcher, debounce rapid updates
+bus.on('version:changed', () => {
+  // Eager cache invalidation
+  cache.pages = {};
+  cache.version = null;
+
+  // Debounce: wait 500ms for rapid successive updates to settle
+  if (debounceTimer) clearTimeout(debounceTimer);
+  debounceTimer = setTimeout(async () => {
+    try {
+      const [version, overall, sections] = await Promise.all([
+        queries.getVersion(),
+        queries.getOverall(),
+        queries.getSections(),
+      ]);
+      cache.version = version;
+      const payload = JSON.stringify({ version, overall, sections });
+      const message = `id:${version}\ndata:${payload}\n\n`;
+      for (const client of sseClients) {
+        try {
+          client.write(message);
+        } catch (err) {
+          sseClients.delete(client);
+        }
+      }
+    } catch (err) {
+      console.error('SSE push error:', err.message);
+    }
+  }, 500);
 });
 
 // Start server only when run directly

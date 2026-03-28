@@ -54,7 +54,7 @@ rgb({{ (107 + t * (30 - 107)) | round }},{{ (174 + t * (95 - 174)) | round }},{{
 {%- endif -%}
 {%- endmacro %}
 
-<div class="detail">
+<div class="detail" data-chapter-key="{{ chapter.key }}">
   <div class="detail-header">
     <h2>CHAPTER {{ chapter.number }}{{ chapter.sub_id or '' }}: {{ chapter.title | upper }}</h2>
     <div class="author-info">
@@ -64,8 +64,8 @@ rgb({{ (107 + t * (30 - 107)) | round }},{{ (174 + t * (95 - 174)) | round }},{{
       <div><strong>Current Role:</strong> {{ chapter.author.current_role }}</div>
     </div>
     <div class="chapter-stats">
-      <span class="detail-score" style="color:{{ scoreColor(chapter.scores.mean_score) }}">Chapter Score: {{ formatScore(chapter.scores.mean_score) }} / 2.00</span>
-      <span class="advancing">Proposals: {{ chapter.scores.total }} total | {{ chapter.scores.pct_advancing }}% advancing{% if chapter.last_refreshed %} | Last refreshed: {{ chapter.last_refreshed | dateShort }}{% endif %}</span>
+      <span class="detail-score" data-detail-field="mean_score" style="color:{{ scoreColor(chapter.scores.mean_score) }}">Chapter Score: {{ formatScore(chapter.scores.mean_score) }} / 2.00</span>
+      <span class="advancing" data-detail-field="advancing_text">Proposals: {{ chapter.scores.total }} total | {{ chapter.scores.pct_advancing }}% advancing{% if chapter.last_refreshed %} | Last refreshed: {{ chapter.last_refreshed | dateShort }}{% endif %}</span>
     </div>
   </div>
 
@@ -114,7 +114,7 @@ rgb({{ (107 + t * (30 - 107)) | round }},{{ (174 + t * (95 - 174)) | round }},{{
       {% set num = p.id.split('-') | last %}
       <tr class="proposal-row" data-id="{{ p.id }}">
         <td>{{ num }}</td>
-        <td><span class="score-badge" style="background:{{ col }}">{{ disp }}</span></td>
+        <td><span class="score-badge" data-proposal="{{ p.id }}" data-field="score" style="background:{{ col }}">{{ disp }}</span></td>
         <td class="prop-name" title="{{ p.short_name }}">{{ p.short_name }}</td>
         <td class="prop-type">{{ p.type }}</td>
         <td>{{ p.page }}</td>
