@@ -169,4 +169,6 @@ Tests require a live PostgreSQL connection with populated data. The test suite v
 
 ## License
 
-ISC
+**Code:** [MIT License](LICENSE)
+
+**Data** (`data/pj2025sc.sql`): [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). You are free to use, share, and adapt the scored proposal data for any purpose, provided you give appropriate credit.
