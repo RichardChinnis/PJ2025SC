@@ -41,15 +41,15 @@ rgb({{ (107 + t * (30 - 107)) | round }},{{ (174 + t * (95 - 174)) | round }},{{
     <h1>PROJECT 2025 IMPLEMENTATION SCORECARD</h1>
     <div class="banner-stats">
       <div class="stat">
-        <div class="stat-value" style="color:{{ scoreColor(overall.mean_score) }}">{{ formatScore(overall.mean_score) }} / 2.00</div>
+        <div class="stat-value" data-stat="mean_score" style="color:{{ scoreColor(overall.mean_score) }}">{{ formatScore(overall.mean_score) }} / 2.00</div>
         <div class="stat-label">Overall Score</div>
       </div>
       <div class="stat">
-        <div class="stat-value">{{ overall.pct_advancing }}%</div>
+        <div class="stat-value" data-stat="pct_advancing">{{ overall.pct_advancing }}%</div>
         <div class="stat-label">Proposals Advancing</div>
       </div>
     </div>
-    <div class="banner-context">{{ overall.total_proposals }} proposals evaluated across 30 chapters</div>
+    <div class="banner-context" data-stat="total_proposals">{{ overall.total_proposals }} proposals evaluated across 30 chapters</div>
   </div>
 
   <div class="sections">
@@ -57,67 +57,183 @@ rgb({{ (107 + t * (30 - 107)) | round }},{{ (174 + t * (95 - 174)) | round }},{{
     <div class="section-card" style="flex:{{ sec.chapters | length }} 1 0%">
       <div class="section-header">
         <span>SECTION {{ sec.number }}: {{ sec.title | upper }}</span>
-        <span class="section-score" style="color:{{ scoreColor(sec.mean_score) }}">{{ formatScore(sec.mean_score) }}</span>
+        <span class="section-score" data-section="{{ sec.number }}" data-field="mean_score" style="color:{{ scoreColor(sec.mean_score) }}">{{ formatScore(sec.mean_score) }}</span>
       </div>
       <div class="chapter-rows">
         {% for ch in sec.chapters %}
         {%- set bp = ((ch.scores.mean_score + 2) / 4 * 100) if ch.scores.mean_score is number else 50 -%}
-        <a href="/chapter/{{ ch.key }}" class="chapter-row" data-chapter="{{ ch.key }}" role="button" tabindex="0"
+        <a href="{{ basePath }}/chapter/{{ ch.key }}" class="chapter-row" data-chapter="{{ ch.key }}" role="button" tabindex="0"
           aria-label="{{ ch.title }}, score {{ formatScore(ch.scores.mean_score) }}" style="text-decoration:none;color:inherit">
           <span class="ch-num">{{ ch.key }}</span>
           <span class="ch-title">{{ ch.title }}</span>
-          <span class="ch-bar"><span class="ch-bar-fill" style="width:{{ bp | round(1) }}%;background:{{ scoreColor(ch.scores.mean_score) }}"></span></span>
-          <span class="ch-score" style="color:{{ scoreColor(ch.scores.mean_score) }}">{{ formatScore(ch.scores.mean_score) }}</span>
+          <span class="ch-bar"><span class="ch-bar-fill" data-chapter="{{ ch.key }}" data-field="bar" style="width:{{ bp | round(1) }}%;background:{{ scoreColor(ch.scores.mean_score) }}"></span></span>
+          <span class="ch-score" data-chapter="{{ ch.key }}" data-field="score" style="color:{{ scoreColor(ch.scores.mean_score) }}">{{ formatScore(ch.scores.mean_score) }}</span>
         </a>
         {% endfor %}
       </div>
       <div class="section-footer">
-        <span class="dist-item"><span class="dist-dot" style="background:#1e5fa8"></span>+2: {{ sec.distribution.plus2 }}</span>
-        <span class="dist-item"><span class="dist-dot" style="background:#6baed6"></span>+1: {{ sec.distribution.plus1 }}</span>
-        <span class="dist-item"><span class="dist-dot" style="background:#b0b0b0"></span>0: {{ sec.distribution.zero }}</span>
-        <span class="dist-item"><span class="dist-dot" style="background:#fdae6b"></span>&minus;1: {{ sec.distribution.minus1 }}</span>
-        <span class="dist-item"><span class="dist-dot" style="background:#d94701"></span>&minus;2: {{ sec.distribution.minus2 }}</span>
+        <span class="dist-item"><span class="dist-dot" style="background:#1e5fa8"></span>+2: <span data-section="{{ sec.number }}" data-field="dist.plus2">{{ sec.distribution.plus2 }}</span></span>
+        <span class="dist-item"><span class="dist-dot" style="background:#6baed6"></span>+1: <span data-section="{{ sec.number }}" data-field="dist.plus1">{{ sec.distribution.plus1 }}</span></span>
+        <span class="dist-item"><span class="dist-dot" style="background:#b0b0b0"></span>0: <span data-section="{{ sec.number }}" data-field="dist.zero">{{ sec.distribution.zero }}</span></span>
+        <span class="dist-item"><span class="dist-dot" style="background:#fdae6b"></span>&minus;1: <span data-section="{{ sec.number }}" data-field="dist.minus1">{{ sec.distribution.minus1 }}</span></span>
+        <span class="dist-item"><span class="dist-dot" style="background:#d94701"></span>&minus;2: <span data-section="{{ sec.number }}" data-field="dist.minus2">{{ sec.distribution.minus2 }}</span></span>
         {% if sec.distribution.na > 0 %}
-        <span class="dist-item"><span class="dist-dot" style="background:#e0e0e0"></span>N/A: {{ sec.distribution.na }}</span>
+        <span class="dist-item"><span class="dist-dot" style="background:#e0e0e0"></span>N/A: <span data-section="{{ sec.number }}" data-field="dist.na">{{ sec.distribution.na }}</span></span>
         {% endif %}
-        <span class="dist-total">{{ sec.total_proposals }} proposals</span>
+        <span class="dist-total" data-section="{{ sec.number }}" data-field="total_proposals">{{ sec.total_proposals }} proposals</span>
       </div>
     </div>
     {% endfor %}
   </div>
+  <div class="last-updated" id="last-updated"></div>
 </div>
 {% endblock %}
 
 {% block scripts %}
 <script>
 (function() {
+  var basePath = '{{ basePath }}';
   var detailPanel = document.getElementById('detail-panel');
   var activeRow = null;
+  var activeChapterKey = null;
+  var lastVersion = null;
 
+  // Score color (JS port of Nunjucks scoreColor macro)
+  function scoreColor(score) {
+    if (typeof score !== 'number' || isNaN(score)) return '#e0e0e0';
+    if (score <= -2) return '#d94701';
+    if (score <= -1) {
+      var t = score + 2;
+      return 'rgb(' + Math.round(217 + t * (253 - 217)) + ',' + Math.round(71 + t * (174 - 71)) + ',' + Math.round(1 + t * (107 - 1)) + ')';
+    }
+    if (score <= 0) {
+      var t = score + 1;
+      return 'rgb(' + Math.round(253 + t * (176 - 253)) + ',' + Math.round(174 + t * (176 - 174)) + ',' + Math.round(107 + t * (176 - 107)) + ')';
+    }
+    if (score <= 1) {
+      var t = score;
+      return 'rgb(' + Math.round(176 + t * (107 - 176)) + ',' + Math.round(176 + t * (174 - 176)) + ',' + Math.round(176 + t * (214 - 176)) + ')';
+    }
+    if (score <= 2) {
+      var t = score - 1;
+      return 'rgb(' + Math.round(107 + t * (30 - 107)) + ',' + Math.round(174 + t * (95 - 174)) + ',' + Math.round(214 + t * (168 - 214)) + ')';
+    }
+    return '#1e5fa8';
+  }
+
+  function formatScore(v) {
+    if (typeof v !== 'number' || isNaN(v)) return 'N/A';
+    return (v > 0 ? '+' : '') + v.toFixed(2);
+  }
+
+  function formatScoreInt(v) {
+    if (typeof v !== 'number' || isNaN(v)) return 'N/A';
+    return (v > 0 ? '+' : '') + v;
+  }
+
+  // Dashboard DOM update
+  function updateDashboard(data) {
+    var meanEl = document.querySelector('[data-stat="mean_score"]');
+    if (meanEl) {
+      meanEl.textContent = formatScore(data.overall.mean_score) + ' / 2.00';
+      meanEl.style.color = scoreColor(data.overall.mean_score);
+    }
+    var pctEl = document.querySelector('[data-stat="pct_advancing"]');
+    if (pctEl) pctEl.textContent = data.overall.pct_advancing + '%';
+    var totalEl = document.querySelector('[data-stat="total_proposals"]');
+    if (totalEl) totalEl.textContent = data.overall.total_proposals + ' proposals evaluated across 30 chapters';
+
+    data.sections.forEach(function(sec) {
+      var secScoreEl = document.querySelector('[data-section="' + sec.number + '"][data-field="mean_score"]');
+      if (secScoreEl) {
+        secScoreEl.textContent = formatScore(sec.mean_score);
+        secScoreEl.style.color = scoreColor(sec.mean_score);
+      }
+      ['plus2', 'plus1', 'zero', 'minus1', 'minus2', 'na'].forEach(function(key) {
+        var el = document.querySelector('[data-section="' + sec.number + '"][data-field="dist.' + key + '"]');
+        if (el) el.textContent = sec.distribution[key];
+      });
+      var secTotalEl = document.querySelector('[data-section="' + sec.number + '"][data-field="total_proposals"]');
+      if (secTotalEl) secTotalEl.textContent = sec.total_proposals + ' proposals';
+
+      sec.chapters.forEach(function(ch) {
+        var chScoreEl = document.querySelector('[data-chapter="' + ch.key + '"][data-field="score"]');
+        if (chScoreEl) {
+          chScoreEl.textContent = formatScore(ch.scores.mean_score);
+          chScoreEl.style.color = scoreColor(ch.scores.mean_score);
+        }
+        var bp = (typeof ch.scores.mean_score === 'number') ? ((ch.scores.mean_score + 2) / 4 * 100) : 50;
+        var chBarEl = document.querySelector('[data-chapter="' + ch.key + '"][data-field="bar"]');
+        if (chBarEl) {
+          chBarEl.style.width = bp.toFixed(1) + '%';
+          chBarEl.style.background = scoreColor(ch.scores.mean_score);
+        }
+      });
+    });
+
+    var tsEl = document.getElementById('last-updated');
+    if (tsEl) tsEl.textContent = 'Last updated: ' + new Date().toLocaleTimeString();
+  }
+
+  // Detail panel DOM update
+  function updateDetailPanel(chapterScores) {
+    var meanEl = document.querySelector('[data-detail-field="mean_score"]');
+    if (meanEl) {
+      meanEl.textContent = 'Chapter Score: ' + formatScore(chapterScores.mean_score) + ' / 2.00';
+      meanEl.style.color = scoreColor(chapterScores.mean_score);
+    }
+    var advEl = document.querySelector('[data-detail-field="advancing_text"]');
+    if (advEl) {
+      advEl.textContent = 'Proposals: ' + chapterScores.total + ' total | ' + chapterScores.pct_advancing + '% advancing';
+    }
+    chapterScores.proposals.forEach(function(p) {
+      var badge = document.querySelector('[data-proposal="' + p.id + '"][data-field="score"]');
+      if (badge) {
+        badge.textContent = formatScoreInt(p.score);
+        badge.style.background = scoreColor(p.score);
+      }
+    });
+  }
+
+  // SSE connection
+  if (typeof EventSource !== 'undefined') {
+    var source = new EventSource(basePath + '/events');
+    source.onmessage = function(event) {
+      var data = JSON.parse(event.data);
+      if (data.version === lastVersion) return;
+      lastVersion = data.version;
+      updateDashboard(data);
+      if (activeChapterKey) {
+        fetch(basePath + '/chapter/' + activeChapterKey + '/scores')
+          .then(function(res) { return res.ok ? res.json() : null; })
+          .then(function(scores) { if (scores) updateDetailPanel(scores); });
+      }
+    };
+  }
+
+  // Chapter navigation (uses innerHTML for trusted server-rendered fragments)
   document.querySelectorAll('.chapter-row[data-chapter]').forEach(function(row) {
     row.addEventListener('click', function(e) {
       e.preventDefault();
       var key = row.dataset.chapter;
-
-      // Highlight active row
+      activeChapterKey = key;
       if (activeRow) activeRow.classList.remove('active');
       row.classList.add('active');
       activeRow = row;
+      detailPanel.textContent = '';
+      var loading = document.createElement('div');
+      loading.className = 'detail-placeholder';
+      loading.textContent = 'Loading...';
+      detailPanel.appendChild(loading);
 
-      // Show loading state
-      detailPanel.innerHTML = '<div class="detail-placeholder"><p>Loading...</p></div>';
-
-      // Fetch chapter fragment
-      fetch('/chapter/' + key + '?fragment=1')
+      fetch(basePath + '/chapter/' + key + '?fragment=1')
         .then(function(res) {
           if (!res.ok) throw new Error('Not found');
           return res.text();
         })
         .then(function(html) {
-          detailPanel.innerHTML = html;
+          detailPanel.innerHTML = html;  // trusted server-rendered content
           detailPanel.scrollTop = 0;
-
-          // Bind expand/collapse on proposal rows
           detailPanel.querySelectorAll('.proposal-row').forEach(function(prow) {
             prow.addEventListener('click', function() {
               var id = prow.dataset.id;
@@ -130,7 +246,11 @@ rgb({{ (107 + t * (30 - 107)) | round }},{{ (174 + t * (95 - 174)) | round }},{{
           });
         })
         .catch(function() {
-          detailPanel.innerHTML = '<div class="detail-placeholder"><p>Chapter not found.</p></div>';
+          detailPanel.textContent = '';
+          var errDiv = document.createElement('div');
+          errDiv.className = 'detail-placeholder';
+          errDiv.textContent = 'Chapter not found.';
+          detailPanel.appendChild(errDiv);
         });
     });
   });
