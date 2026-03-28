@@ -107,6 +107,12 @@ Agent research → JSON in inbox/ → watcher.js validates & inserts
 | `schema.sql` | Database schema (7 tables) |
 | `data/pj2025sc.sql` | Full database dump with all scores and evidence |
 
+### Database Dump
+
+The included database dump (`data/pj2025sc.sql`) is current as of March 28, 2026 and represents the bulk of this project's value. Hundreds of thousands of Claude Opus 4.6 tokens were spent researching, scoring, and verifying evidence across all 1,528 proposals — sourcing government documents, cross-referencing nonpartisan reports, and validating URLs. The dump is provided so that anyone cloning this repo gets the full benefit of that work without needing to repeat it.
+
+Compatible with PostgreSQL 12+. Restore with `psql -d pj2025sc -f data/pj2025sc.sql`.
+
 ### Database Schema
 
 ```
