@@ -4,8 +4,7 @@ An evidence-based tracking system that scores the implementation status of **1,5
 
 Every proposal is scored on a **-2 to +2 scale**, backed by **4,496 sourced evidence entries** drawn from government documents, nonpartisan institutions, and quality journalism. Evidence is tiered, verified, and continuously updated through AI-assisted research workflows.
 
-<!-- To add a screenshot: place it in assets/ and uncomment the line below -->
-<!-- ![Dashboard Screenshot](assets/screenshot.png) -->
+![Dashboard Screenshot](assets/Screenshot.png)
 
 ## Current Snapshot (March 28, 2026)
 
