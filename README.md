@@ -126,7 +126,7 @@ metadata (version counter for cache invalidation)
 
 ## AI Agent Skills
 
-The `.claude/skills/` directory contains four [Claude Code](https://claude.ai/code) skills that automate scorecard maintenance:
+The `.claude/skills/` directory contains four [Claude Code](https://claude.ai/code) skills that automate scorecard maintenance. All skills take a **chapter key** as their argument — e.g., `CH01`, `CH08a`, `CH26b`.
 
 | Skill | What it does |
 |-------|-------------|
@@ -134,6 +134,19 @@ The `.claude/skills/` directory contains four [Claude Code](https://claude.ai/co
 | `pj25-research-zeros` | Finds evidence for proposals currently scored 0 |
 | `pj25-rescore` | Re-evaluates all scores using existing evidence |
 | `pj25-verify-urls` | Checks evidence URLs and assigns verification verdicts |
+
+### Usage
+
+In Claude Code, invoke a skill with its name and a chapter key:
+
+```
+/pj25-refresh CH14
+/pj25-research-zeros CH18
+/pj25-rescore CH04
+/pj25-verify-urls CH11
+```
+
+Split chapters use a letter suffix: `CH08a` (U.S. Agency for Global Media), `CH08b` (Corporation for Public Broadcasting), `CH23a`/`CH23b`, `CH26a`/`CH26b`, `CH27a`/`CH27b`.
 
 Each skill dispatches a subagent with a prescribed three-stage workflow: query the database, perform research or evaluation, write results to the inbox. The watcher handles the rest.
 
